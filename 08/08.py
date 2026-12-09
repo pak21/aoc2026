@@ -26,8 +26,10 @@ def solve(password, start):
   standard quadratic form, n^2 + n - 2N = 0. Via the quadratic formula, and taking only the positive solution, we obtain
   n = (-1 + √(1 + 8N)) / 2. Rounding this value up gives the iteration that added the N-th character.
 
-  The n-th iteration adds characters from (N - n + 1) to N to the string; we take the offset into this range and then invert
-  it due to the inversion in the algorithm.
+  In the output, the last character added in the iteration is the first character of the source, so we step that backwards
+  that many characters. The n-th iteration's source starts at character n, so the source of the character is then
+
+  n + (end of n-th iteration - characters after seed)
 
   Then just a matter of recursing down the string until we reach a character in the original password; that happens in O(√N)
   steps so is relatively quick.
@@ -36,10 +38,7 @@ def solve(password, start):
   characters_after_seed = start - len(password)
   iteration = math.ceil((-1 + math.sqrt(8*characters_after_seed + 1)) / 2)
   iteration_end = iteration * (iteration + 1) // 2
-  iteration_start = iteration_end - iteration + 1
-  offset_within_iteration = characters_after_seed - iteration_start
-  reverse_offset = iteration - offset_within_iteration - 1
-  source = iteration + reverse_offset
+  source = iteration + iteration_end - characters_after_seed
 
   return solve(password, source)
 
