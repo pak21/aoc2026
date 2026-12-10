@@ -60,20 +60,17 @@ def preprocess(region):
   return seen
 
 def solve_astar(region, min_dists):
-  seen = {frozenset(region.robots)}
+  seen = {frozenset(region.robots): 0}
   todo = [(heuristic(region.robots, min_dists), 0, region.robots)]
 
-  best = 1000000
   while todo:
-    est, moves, robots = heapq.heappop(todo)
-    if est >= best:
-      break
+    _, moves, robots = heapq.heappop(todo)
 
     if all(robot in region.shelters for robot in robots):
-      best = min(best, moves)
-      continue
+      return moves
 
     for dx, dy in STEPS:
+      new_moves = moves + 1
       new_robots = set()
       for robot in robots:
         nx, ny = robot[0] + dx, robot[1] + dy
@@ -83,11 +80,10 @@ def solve_astar(region, min_dists):
           new_robots.add((nx, ny))
 
       frozen_new_robots = frozenset(new_robots)
-      if frozen_new_robots not in seen:
-          seen.add(frozen_new_robots)
-          heapq.heappush(todo, (moves + 1 + heuristic(new_robots, min_dists), moves + 1, new_robots))
-
-  return best
+      prev = seen.get(frozen_new_robots, float('inf'))
+      if new_moves < prev:
+          seen[frozen_new_robots] = new_moves
+          heapq.heappush(todo, (new_moves + heuristic(new_robots, min_dists), new_moves, new_robots))
 
 def heuristic(robots, min_dists):
   return max(min_dists[robot] for robot in robots)
