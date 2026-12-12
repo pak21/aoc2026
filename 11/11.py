@@ -12,27 +12,22 @@ def main():
 def parse(line):
   words = line.split()
   return (
-    ('add', int(words[4])) if words[3] == '+' else ('sub', int(words[2])),
-    parse_condition(words[6:9]) if len(words) == 9 else None
+    ('+', int(words[4])) if words[3] == '+' else ('-', int(words[2])),
+    (words[7], int(words[8])) if len(words) == 9 else None
   )
-
-def parse_condition(words):
-  return ('lt' if words[1] == '<' else 'gt', int(words[2]))
 
 def run(program, acc):
   for op, cond in program:
-    if eval_condition(cond, acc):
+    if (
+      cond is None or
+      (cond[0] == '<' and acc < cond[1]) or
+      (cond[0] == '>' and acc > cond[1])
+    ):
       match op:
-        case ('add', n): acc += n
-        case ('sub', n): acc = n - acc
+        case ('+', n): acc += n
+        case ('-', n): acc = n - acc
 
   return acc
-
-def eval_condition(cond, acc):
-  match cond:
-    case None: return True
-    case ('lt', n): return acc < n
-    case ('gt', n): return acc > n
 
 def reverse_run(program, target):
   target_ranges = [(target, target+1)]
@@ -40,18 +35,18 @@ def reverse_run(program, target):
     new_ranges = []
     for old_range in target_ranges:
       match op:
-        case ('add', n): new_range = (old_range[0] - n, old_range[1] - n)
-        case ('sub', n): new_range = (n - old_range[1] + 1, n - old_range[0] + 1)
+        case ('+', n): new_range = (old_range[0] - n, old_range[1] - n)
+        case ('-', n): new_range = (n - old_range[1] + 1, n - old_range[0] + 1)
 
       match cond:
         case None:
           new_ranges.append(new_range)
-        case ('lt', n):
+        case ('<', n):
           if new_range[0] <= n:
             new_ranges.append((new_range[0], min(n, new_range[1])))
           if old_range[1] >= n:
             new_ranges.append((max(old_range[0], n), old_range[1]))
-        case ('gt', n):
+        case ('>', n):
           if new_range[1] >= n:
             new_ranges.append((max(new_range[0], n+1), new_range[1]))
           if old_range[0] <= n:
